@@ -1,0 +1,11 @@
+﻿.env
+kaggle_pull/output/
+models/*.ncw
+*.pt
+*.pth
+*.ts
+*.gguf
+__pycache__/
+*.db
+*.log
+
