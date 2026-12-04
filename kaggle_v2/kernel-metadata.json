@@ -1,0 +1,17 @@
+{
+  "id": "ayushb9/nychiechess-v2-kaggle-arena",
+  "title": "NychieChess v2 Kaggle Arena",
+  "code_file": "train_nychiechess_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "datasnaek/chess",
+    "ronakbadhe/chess-evaluations",
+    "kaggle/chess-text-gameplay"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
