@@ -105,11 +105,23 @@ def export_ncw(model: BossChessNet, out_path: Path):
     print(f"Exported folded NCW: {out_path} ({total} floats)")
 
 
+def find_input_file(patterns):
+    root = Path("/kaggle/input")
+    if not root.exists():
+        return None
+    for pat in patterns:
+        hits = list(root.rglob(pat))
+        if hits:
+            return hits[0]
+    return None
+
+
 def train_on_stockfish_evals(model, optimizer, max_rows=30000, batch_size=256):
-    eval_csv = Path("/kaggle/input/chess-evaluations/chessData.csv")
-    if not eval_csv.exists():
-        print("chess-evaluations dataset not mounted; skipping value distillation")
+    eval_csv = find_input_file(["*chessData*.csv", "*evaluations*.csv"])
+    if eval_csv is None:
+        print("chess-evaluations dataset not found under /kaggle/input; skipping value distillation")
         return 0
+    print(f"Found Stockfish evals CSV: {eval_csv}")
     df = pd.read_csv(eval_csv, nrows=max_rows)
     states, targets = [], []
     for _, row in df.iterrows():
@@ -141,10 +153,11 @@ def train_on_stockfish_evals(model, optimizer, max_rows=30000, batch_size=256):
 
 
 def train_on_lichess_games(model, optimizer, min_elo=1800, max_games=4000):
-    csv_path = Path("/kaggle/input/chess/games.csv")
-    if not csv_path.exists():
-        print("datasnaek/chess not mounted; skipping game policy SFT")
+    csv_path = find_input_file(["games.csv", "*chess*.csv"])
+    if csv_path is None:
+        print("datasnaek/chess not found under /kaggle/input; skipping game policy SFT")
         return 0
+    print(f"Found Lichess games CSV: {csv_path}")
     df = pd.read_csv(csv_path)
     df = df[(df["white_rating"] >= min_elo) & (df["black_rating"] >= min_elo)].head(max_games)
     model.train()
